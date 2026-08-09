@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>/daily-planner — Bhaskar's Full Stack Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   DESIGN TOKENS
+   ========================================================= */
+:root{
+  --font-display: 'JetBrains Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --accent: #7c9eff;
+  --accent-rgb: 124,158,255;
+  --accent-2: #56d4a3;
+  --accent-3: #f2a65a;
+
+  --bg: #0b0d12;
+  --bg-elev: #10131a;
+  --surface: rgba(255,255,255,0.045);
+  --surface-strong: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.09);
+  --border-strong: rgba(255,255,255,0.16);
+
+  --text: #e8e9ef;
+  --text-muted: #9296a8;
+  --text-faint: #5b5f70;
+
+  --success: #56d4a3;
+  --warn: #f2a65a;
+  --danger: #ef6a6a;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-2: 0 12px 32px -8px rgba(0,0,0,0.55);
+
+  --dur: 240ms;
+  --ease: cubic-bezier(.4,0,.2,1);
+}
+
+[data-theme="light"]{
+  --bg: #f4f5f8;
+  --bg-elev: #ffffff;
+  --surface: rgba(20,22,30,0.035);
+  --surface-strong: rgba(20,22,30,0.06);
+  --border: rgba(20,22,30,0.09);
+  --border-strong: rgba(20,22,30,0.16);
+  --text: #171922;
+  --text-muted: #5c6076;
+  --text-faint: #9498a8;
+  --shadow-2: 0 12px 32px -10px rgba(20,22,30,0.18);
+}
+
+[data-motion="off"] *{
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* =========================================================
+   RESET / BASE
+   ========================================================= */
+*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+html{ scroll-behavior:smooth; }
+body{
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+  overflow-x:hidden;
+}
+.mono{ font-family: var(--font-mono); }
+a{ color:inherit; text-decoration:none; }
+ul{ list-style:none; }
+button{ font-family:inherit; cursor:pointer; background:none; border:none; color:inherit; }
+input{ font-family:inherit; }
+::selection{ background: rgba(var(--accent-rgb),.35); }
+
+.container{ max-width:1180px; margin:0 auto; padding:0 24px; }
+
+.glass{
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-2);
+}
+
+.section{ padding: 96px 0; position:relative; }
+.section.alt{ background: var(--bg-elev); }
+
+.section-head{ max-width:640px; margin-bottom:44px; }
+.eyebrow{ color:var(--accent); font-size:12.5px; letter-spacing:.06em; margin-bottom:10px; }
+.section-head h2{ font-family:var(--font-display); font-size:clamp(26px,3.2vw,36px); font-weight:700; letter-spacing:-.01em; margin-bottom:10px; }
+.section-desc{ color:var(--text-muted); font-size:15px; max-width:520px; }
+
+.reveal{ opacity:0; transform:translateY(18px); transition: opacity 640ms var(--ease), transform 640ms var(--ease); }
+.reveal.in{ opacity:1; transform:translateY(0); }
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+.btn{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:12px 20px; border-radius:12px; font-weight:600; font-size:14px;
+  border:1px solid var(--border-strong);
+  transition: transform var(--dur) var(--ease), background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.btn:hover{ transform:translateY(-2px); }
+.btn:active{ transform:translateY(0); }
+.btn-primary{
+  background: var(--accent); color:#0b0d12; border-color:transparent;
+}
+.btn-primary:hover{ box-shadow:0 8px 24px -6px rgba(var(--accent-rgb),.55); }
+.btn-ghost{
+  background: var(--surface-strong); color:var(--text);
+}
+.btn-ghost:hover{ border-color: var(--accent); color:var(--accent); }
+.btn-danger{ background: rgba(239,106,106,.12); color:var(--danger); border-color: rgba(239,106,106,.35); }
+.btn-danger:hover{ background: rgba(239,106,106,.2); }
+.icon-btn{
+  width:36px; height:36px; display:grid; place-items:center; border-radius:10px;
+  color:var(--text-muted); border:1px solid transparent;
+  transition: background var(--dur), color var(--dur), border-color var(--dur);
+}
+.icon-btn:hover{ background:var(--surface-strong); color:var(--text); border-color:var(--border); }
+
+/* =========================================================
+   NAV
+   ========================================================= */
+.nav{
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  border-bottom:1px solid transparent;
+  transition: background var(--dur), border-color var(--dur), backdrop-filter var(--dur);
+}
+.nav.scrolled{
+  background: rgba(11,13,18,0.72);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom-color: var(--border);
+}
+[data-theme="light"] .nav.scrolled{ background: rgba(244,245,248,0.78); }
+.nav-inner{
+  max-width:1180px; margin:0 auto; padding:14px 24px;
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+}
+.brand{ font-family:var(--font-mono); font-weight:700; font-size:15px; display:flex; align-items:center; }
+.brand-prompt{ color:var(--accent); }
+.cursor{ color:var(--accent); animation: blink 1.1s step-end infinite; margin-left:2px; }
+@keyframes blink{ 50%{ opacity:0; } }
+
+.nav-links{ display:flex; gap:6px; }
+.nav-link{
+  font-size:13.5px; color:var(--text-muted); padding:8px 12px; border-radius:8px;
+  transition: color var(--dur), background var(--dur);
+}
+.nav-link:hover{ color:var(--text); background:var(--surface-strong); }
+.nav-link.active{ color:var(--accent); }
+.nav-actions{ display:flex; align-items:center; gap:8px; }
+#menuToggle{ display:none; }
+
+/* =========================================================
+   HERO
+   ========================================================= */
+.hero{ padding-top:150px; min-height:92vh; display:flex; align-items:center; }
+.hero-bg{
+  position:absolute; inset:0; z-index:-1; overflow:hidden;
+  background:
+    radial-gradient(680px 420px at 12% 8%, rgba(var(--accent-rgb),0.16), transparent 60%),
+    radial-gradient(560px 420px at 88% 20%, rgba(86,212,163,0.12), transparent 60%);
+}
+.hero-bg::after{
+  content:''; position:absolute; inset:0;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 42px 42px;
+  -webkit-mask-image: radial-gradient(700px 500px at 50% 20%, black, transparent 75%);
+  mask-image: radial-gradient(700px 500px at 50% 20%, black, transparent 75%);
+  opacity:.5;
+}
+
+.hero-grid{ display:grid; grid-template-columns: 1.35fr 1fr; gap:24px; align-items:stretch; }
+.hero-main{ padding:44px; display:flex; flex-direction:column; gap:18px; justify-content:center; }
+.hero-greeting{ font-family:var(--font-display); font-size:clamp(28px,4vw,42px); font-weight:700; letter-spacing:-.02em; }
+.hero-sub{ color:var(--text-muted); font-size:14px; }
+.hero-quote{ color:var(--accent-2); font-style:italic; font-size:15px; border-left:2px solid var(--accent-2); padding-left:14px; }
+
+.hero-stats{ display:flex; gap:28px; flex-wrap:wrap; padding:20px 0 6px; border-top:1px solid var(--border); margin-top:6px; }
+.hero-stat{ display:flex; flex-direction:column; gap:4px; }
+.hero-stat-value{ font-size:22px; font-weight:700; color:var(--accent); }
+.hero-stat-label{ font-size:12px; color:var(--text-muted); }
+
+.hero-side{ padding:28px; display:flex; flex-direction:column; gap:16px; justify-content:center; }
+.heatmap-title{ font-size:12px; color:var(--text-muted); }
+.heatmap{ display:grid; grid-template-rows:repeat(7,1fr); grid-auto-flow:column; gap:3px; }
+.heatmap .cell{
+  width:11px; height:11px; border-radius:3px; background: var(--surface-strong);
+  border:1px solid var(--border);
+}
+.heatmap .cell.l0{ background:var(--surface-strong); }
+.heatmap .cell.l1{ background: rgba(var(--accent-rgb),.28); border-color:transparent; }
+.heatmap .cell.l2{ background: rgba(var(--accent-rgb),.5); border-color:transparent; }
+.heatmap .cell.l3{ background: rgba(var(--accent-rgb),.75); border-color:transparent; }
+.heatmap .cell.l4{ background: var(--accent); border-color:transparent; }
+.heatmap-legend{ display:flex; align-items:center; gap:4px; font-size:11px; color:var(--text-faint); }
+.heatmap-legend .cell{ width:10px; height:10px; }
+
+/* =========================================================
+   TIMELINE (Schedule)
+   ========================================================= */
+.timeline{ position:relative; display:flex; flex-direction:column; gap:14px; }
+.timeline::before{
+  content:''; position:absolute; left:19px; top:8px; bottom:8px; width:2px;
+  background: linear-gradient(var(--border), var(--border) 90%, transparent);
+}
+.t-item{
+  position:relative; padding-left:56px; display:grid; grid-template-columns:1fr auto; gap:12px;
+  align-items:center; padding-top:16px; padding-bottom:16px; padding-right:20px;
+  border-radius: var(--radius-md); border:1px solid var(--border); background:var(--surface);
+  transition: border-color var(--dur), background var(--dur), transform var(--dur);
+}
+.t-item:hover{ border-color:var(--border-strong); transform:translateX(2px); }
+.t-item.done{ opacity:.55; }
+.t-item.done .t-title{ text-decoration:line-through; }
+.t-dot{
+  position:absolute; left:11px; top:50%; transform:translateY(-50%);
+  width:18px; height:18px; border-radius:50%; background:var(--bg-elev); border:2px solid var(--border-strong);
+  display:grid; place-items:center; font-size:10px; color:var(--accent); z-index:1;
+}
+.t-item.done .t-dot{ background:var(--accent); border-color:var(--accent); color:#0b0d12; }
+.t-time{ font-family:var(--font-mono); font-size:12px; color:var(--accent); display:block; margin-bottom:3px; }
+.t-title{ font-weight:600; font-size:14.5px; }
+.t-meta{ display:flex; gap:8px; margin-top:6px; flex-wrap:wrap; }
+.chip{
+  font-size:10.5px; padding:3px 8px; border-radius:20px; border:1px solid var(--border);
+  color:var(--text-muted); font-family:var(--font-mono);
+}
+.chip.cat{ color:var(--accent-2); border-color:rgba(86,212,163,.3); }
+.chip.diff-easy{ color:var(--success); }
+.chip.diff-medium{ color:var(--warn); }
+.chip.diff-hard{ color:var(--danger); }
+.t-check{
+  width:26px; height:26px; border-radius:8px; border:2px solid var(--border-strong);
+  display:grid; place-items:center; flex-shrink:0; transition: background var(--dur), border-color var(--dur);
+}
+.t-item.done .t-check{ background:var(--accent); border-color:var(--accent); }
+.t-check svg{ opacity:0; transition:opacity var(--dur); }
+.t-item.done .t-check svg{ opacity:1; }
+
+/* =========================================================
+   ACCORDION (Revision)
+   ========================================================= */
+.accordion-search{ margin-bottom:20px; }
+.search-input{
+  width:100%; max-width:420px; padding:12px 16px; border-radius:12px;
+  background:var(--surface); border:1px solid var(--border); color:var(--text); font-size:13.5px;
+  transition: border-color var(--dur);
+}
+.search-input:focus{ outline:none; border-color:var(--accent); }
+.accordion{ display:flex; flex-direction:column; gap:12px; }
+.acc-item{ border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); overflow:hidden; }
+.acc-head{
+  width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:18px 22px; text-align:left;
+}
+.acc-head-left{ display:flex; align-items:center; gap:12px; }
+.acc-icon{ font-family:var(--font-mono); font-size:13px; color:var(--accent); }
+.acc-title{ font-weight:700; font-size:15px; }
+.acc-progress-text{ font-size:11.5px; color:var(--text-muted); font-family:var(--font-mono); }
+.acc-chevron{ transition: transform var(--dur) var(--ease); color:var(--text-muted); flex-shrink:0; }
+.acc-item.open .acc-chevron{ transform:rotate(180deg); }
+.acc-body{ max-height:0; overflow:hidden; transition: max-height 400ms var(--ease); }
+.acc-item.open .acc-body{ max-height:900px; }
+.acc-topics{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px; padding:0 22px 20px; }
+.topic{
+  display:flex; align-items:center; gap:9px; padding:9px 12px; border-radius:9px;
+  background:var(--surface-strong); font-size:13px; cursor:pointer; border:1px solid transparent;
+  transition: border-color var(--dur);
+}
+.topic:hover{ border-color:var(--border-strong); }
+.topic input{ accent-color:var(--accent); width:15px; height:15px; }
+.topic.checked span{ text-decoration:line-through; color:var(--text-faint); }
+.acc-bar{ height:4px; background:var(--border); }
+.acc-bar-fill{ height:100%; background:var(--accent); transition:width 400ms var(--ease); }
+.topic-hidden{ display:none !important; }
+
+/* =========================================================
+   PROJECT GRID
+   ========================================================= */
+.project-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+.p-card{
+  border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface);
+  padding:20px; display:flex; flex-direction:column; gap:12px; transition: transform var(--dur), border-color var(--dur);
+}
+.p-card:hover{ transform:translateY(-3px); border-color:var(--border-strong); }
+.p-card-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+.p-title{ font-weight:700; font-size:14.5px; }
+.status-pill{ font-size:10px; padding:3px 9px; border-radius:20px; font-family:var(--font-mono); white-space:nowrap; }
+.status-todo{ background:rgba(146,150,168,.15); color:var(--text-muted); }
+.status-progress{ background:rgba(242,166,90,.15); color:var(--warn); }
+.status-done{ background:rgba(86,212,163,.15); color:var(--success); }
+.p-meta-row{ display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-muted); font-family:var(--font-mono); }
+.p-bar{ height:5px; border-radius:4px; background:var(--border); overflow:hidden; }
+.p-bar-fill{ height:100%; background:var(--accent-2); transition:width 400ms var(--ease); }
+.p-actions{ display:flex; gap:8px; margin-top:4px; }
+.p-btn{ flex:1; font-size:11.5px; padding:8px; border-radius:8px; background:var(--surface-strong); text-align:center; border:1px solid var(--border); }
+.p-btn:hover{ border-color:var(--accent); color:var(--accent); }
+
+/* =========================================================
+   TRACKER GRID (job applications)
+   ========================================================= */
+.tracker-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+.tr-card{ border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); padding:22px; }
+.tr-label{ font-size:12px; color:var(--text-muted); margin-bottom:10px; }
+.tr-value-row{ display:flex; align-items:baseline; gap:10px; }
+.tr-value{ font-family:var(--font-mono); font-size:30px; font-weight:700; color:var(--accent); }
+.tr-of{ font-size:13px; color:var(--text-faint); }
+.tr-controls{ display:flex; align-items:center; gap:10px; margin-top:14px; }
+.stepper{ width:30px; height:30px; border-radius:8px; background:var(--surface-strong); border:1px solid var(--border); font-size:16px; display:grid; place-items:center; }
+.stepper:hover{ border-color:var(--accent); color:var(--accent); }
+.tr-bar{ height:5px; border-radius:4px; background:var(--border); overflow:hidden; margin-top:14px; }
+.tr-bar-fill{ height:100%; background:var(--accent); transition:width 400ms var(--ease); }
+
+/* =========================================================
+   INTERVIEW GRID
+   ========================================================= */
+.interview-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+.iv-card{ border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); overflow:hidden; }
+.iv-head{ width:100%; padding:18px 20px; display:flex; justify-content:space-between; align-items:center; text-align:left; }
+.iv-name{ font-weight:700; font-size:14px; }
+.iv-check{ font-size:11px; color:var(--text-faint); font-family:var(--font-mono); }
+.iv-card.reviewed .iv-check{ color:var(--success); }
+.iv-body{ max-height:0; overflow:hidden; transition:max-height 350ms var(--ease); padding:0 20px; }
+.iv-card.open .iv-body{ max-height:400px; padding-bottom:16px; }
+.iv-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+.iv-list li{ font-size:12.5px; color:var(--text-muted); display:flex; gap:8px; align-items:flex-start; }
+.iv-list li::before{ content:'▸'; color:var(--accent); flex-shrink:0; }
+.iv-mark{ width:100%; padding:9px; border-radius:8px; background:var(--surface-strong); border:1px solid var(--border); font-size:12px; font-family:var(--font-mono); }
+.iv-mark:hover{ border-color:var(--accent); color:var(--accent); }
+
+/* =========================================================
+   PROGRESS DASHBOARD
+   ========================================================= */
+.progress-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:18px; }
+.ring-card{ border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); padding:24px; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; }
+.ring-wrap{ position:relative; width:120px; height:120px; }
+.ring-wrap svg{ transform:rotate(-90deg); }
+.ring-track{ fill:none; stroke:var(--border); stroke-width:9; }
+.ring-fill{ fill:none; stroke:var(--accent); stroke-width:9; stroke-linecap:round; transition: stroke-dashoffset 700ms var(--ease); }
+.ring-value{ position:absolute; inset:0; display:grid; place-items:center; font-family:var(--font-mono); font-weight:700; font-size:20px; }
+.ring-label{ font-size:12.5px; color:var(--text-muted); }
+.stat-row-card{ grid-column:span 2; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); padding:22px; display:flex; justify-content:space-around; flex-wrap:wrap; gap:16px; }
+.stat-mini{ text-align:center; }
+.stat-mini-value{ font-family:var(--font-mono); font-size:24px; font-weight:700; color:var(--accent-2); }
+.stat-mini-label{ font-size:11.5px; color:var(--text-muted); margin-top:4px; }
+
+/* =========================================================
+   SETTINGS
+   ========================================================= */
+.settings-panel{ padding:8px 28px; }
+.setting-row{ display:flex; justify-content:space-between; align-items:center; gap:20px; padding:20px 0; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+.setting-row:last-child{ border-bottom:none; }
+.setting-label{ font-weight:600; font-size:14px; }
+.setting-label.danger-text{ color:var(--danger); }
+.setting-hint{ font-size:12.5px; color:var(--text-muted); margin-top:3px; }
+.accent-swatches{ display:flex; gap:10px; }
+.swatch{ width:26px; height:26px; border-radius:50%; background:var(--sw); border:2px solid transparent; }
+.swatch.active{ border-color:var(--text); }
+.switch-track{ width:42px; height:24px; border-radius:20px; background:var(--surface-strong); border:1px solid var(--border); display:block; position:relative; transition:background var(--dur); }
+.switch-thumb{ position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:var(--text-muted); transition: transform var(--dur), background var(--dur); }
+.switch input{ display:none; }
+.switch input:checked + .switch-track{ background: rgba(var(--accent-rgb),.35); }
+.switch input:checked + .switch-track .switch-thumb{ transform:translateX(18px); background:var(--accent); }
+
+/* =========================================================
+   FOOTER / MISC
+   ========================================================= */
+.footer{ text-align:center; padding:36px 24px; color:var(--text-faint); font-size:12px; border-top:1px solid var(--border); }
+.back-to-top{
+  position:fixed; right:24px; bottom:24px; width:44px; height:44px; border-radius:50%;
+  background:var(--accent); color:#0b0d12; display:grid; place-items:center; box-shadow:var(--shadow-2);
+  opacity:0; pointer-events:none; transform:translateY(10px);
+  transition: opacity var(--dur), transform var(--dur);
+  z-index:90;
+}
+.back-to-top.show{ opacity:1; pointer-events:auto; transform:translateY(0); }
+.toast{
+  position:fixed; left:50%; bottom:30px; transform:translate(-50%,20px);
+  background:var(--bg-elev); border:1px solid var(--border-strong); color:var(--text);
+  padding:12px 20px; border-radius:12px; font-size:13px; font-family:var(--font-mono);
+  box-shadow:var(--shadow-2); opacity:0; pointer-events:none; transition: opacity var(--dur), transform var(--dur);
+  z-index:200;
+}
+.toast.show{ opacity:1; transform:translate(-50%,0); }
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 900px){
+  .hero-grid{ grid-template-columns:1fr; }
+  .stat-row-card{ grid-column:span 1; }
+}
+@media (max-width: 760px){
+  .nav-links{
+    position:fixed; top:64px; left:0; right:0; flex-direction:column; gap:2px;
+    background:var(--bg-elev); border-bottom:1px solid var(--border); padding:10px 16px;
+    transform:translateY(-130%); opacity:0; transition: transform var(--dur) var(--ease), opacity var(--dur);
+  }
+  .nav-links.open{ transform:translateY(0); opacity:1; }
+  #menuToggle{ display:grid; }
+  .section{ padding:64px 0; }
+  .hero{ padding-top:110px; }
+  .hero-main{ padding:26px; }
+  .hero-stats{ gap:18px; }
+  .t-item{ grid-template-columns:1fr; }
+  .t-check{ justify-self:flex-start; }
+}
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <span class="brand-prompt">~/</span><span class="brand-name">daily-planner</span><span class="cursor">_</span>
+    </div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#hero" class="nav-link active">home</a></li>
+      <li><a href="#schedule" class="nav-link">schedule</a></li>
+      <li><a href="#revision" class="nav-link">revision</a></li>
+      <li><a href="#project" class="nav-link">project</a></li>
+      <li><a href="#tracker" class="nav-link">applications</a></li>
+      <li><a href="#interview" class="nav-link">interview</a></li>
+      <li><a href="#progress" class="nav-link">progress</a></li>
+      <li><a href="#settings" class="nav-link">settings</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="icon-btn" id="menuToggle" aria-label="Toggle menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">
+        <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3v1M12 20v1M4.2 4.2l.7.7M18.4 18.4l.7.7M3 12h1M20 12h1M4.2 19.8l.7-.7M18.4 5.6l.7-.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ============ HERO ============ -->
+  <section id="hero" class="section hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="container hero-grid">
+      <div class="hero-main glass reveal">
+        <p class="eyebrow mono">// status: actively-job-hunting</p>
+        <h1 class="hero-greeting" id="greeting">Good morning, Bhaskar</h1>
+        <p class="hero-sub mono" id="dateTime">Loading date…</p>
+        <p class="hero-quote" id="quote">"Consistency compiles. Motivation doesn't."</p>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-value mono" id="streakCount">0</span>
+            <span class="hero-stat-label">day streak</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value mono" id="todayPct">0%</span>
+            <span class="hero-stat-label">today's plan done</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value mono" id="goalText">Ship 1 SmartHireHub fix</span>
+            <span class="hero-stat-label">today's goal</span>
+          </div>
+        </div>
+
+        <a href="#schedule" class="btn btn-primary">
+          <span>Open today's schedule</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <div class="hero-side glass reveal">
+        <p class="heatmap-title mono">commit / study heatmap — last 91 days</p>
+        <div class="heatmap" id="heatmap"></div>
+        <div class="heatmap-legend mono">
+          <span>less</span>
+          <span class="cell l0"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span>
+          <span>more</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCHEDULE ============ -->
+  <section id="schedule" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow mono">01 · today</p>
+        <h2>Today's Schedule</h2>
+        <p class="section-desc">7:00 AM — 11:00 PM. Check items off as you complete them — your streak and heatmap update automatically.</p>
+      </div>
+
+      <div class="timeline" id="timeline"><!-- injected by JS --></div>
+    </div>
+  </section>
+
+  <!-- ============ REVISION ============ -->
+  <section id="revision" class="section alt">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow mono">02 · revision</p>
+        <h2>Revision Tracker</h2>
+        <p class="section-desc">Expand a topic like a directory tree. Tick sub-topics as you revise them.</p>
+      </div>
+      <div class="accordion-search">
+        <input type="text" id="revisionSearch" class="search-input mono" placeholder="filter topics… e.g. decorators, joins, hooks">
+      </div>
+      <div class="accordion" id="revisionAccordion"><!-- injected by JS --></div>
+    </div>
+  </section>
+
+  <!-- ============ PROJECT ============ -->
+  <section id="project" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow mono">03 · project</p>
+        <h2>SmartHireHub — Build Log</h2>
+        <p class="section-desc">One bug fixed, one feature shipped, one commit made — every single day.</p>
+      </div>
+      <div class="project-grid" id="projectGrid"><!-- injected by JS --></div>
+    </div>
+  </section>
+
+  <!-- ============ JOB TRACKER ============ -->
+  <section id="tracker" class="section alt">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow mono">04 · outbound</p>
+        <h2>Job Application Tracker</h2>
+        <p class="section-desc">Daily target: 30–50 applications, 5–10 LinkedIn connects, 3–5 personalized recruiter messages.</p>
+      </div>
+      <div class="tracker-grid reveal" id="trackerGrid"><!-- injected by JS --></div>
+    </div>
+  </section>
+
+  <!-- ============ INTERVIEW ============ -->
+  <section id="interview" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow mono">05 · prep</p>
+        <h2>Interview Preparation</h2>
+        <p class="section-desc">Expand a card, review the checklist, mark it reviewed today.</p>
+      </div>
+      <div class="interview-grid" id="interviewGrid"><!-- injected by JS --></div>
+    </div>
+  </section>
+
+  <!-- ============ PROGRESS ============ -->
+  <section id="progress" class="section alt">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow mono">06 · metrics</p>
+        <h2>Progress Dashboard</h2>
+        <p class="section-desc">Real numbers, computed from what you've actually checked off — not vanity animation.</p>
+      </div>
+      <div class="progress-grid" id="progressGrid"><!-- injected by JS --></div>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="settings" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow mono">07 · config</p>
+        <h2>Settings</h2>
+        <p class="section-desc">Stored locally in your browser. Nothing leaves this device.</p>
+      </div>
+      <div class="settings-panel glass reveal">
+        <div class="setting-row">
+          <div>
+            <p class="setting-label">Theme</p>
+            <p class="setting-hint">Switch between dark and light editor themes</p>
+          </div>
+          <button class="btn btn-ghost mono" id="settingsThemeBtn">toggle theme</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <p class="setting-label">Accent color</p>
+            <p class="setting-hint">Pick the highlight color used across the dashboard</p>
+          </div>
+          <div class="accent-swatches" id="accentSwatches">
+            <button class="swatch" style="--sw:#7c9eff" data-accent="#7c9eff" aria-label="Blue accent"></button>
+            <button class="swatch" style="--sw:#56d4a3" data-accent="#56d4a3" aria-label="Green accent"></button>
+            <button class="swatch" style="--sw:#f2a65a" data-accent="#f2a65a" aria-label="Orange accent"></button>
+            <button class="swatch" style="--sw:#e07bf2" data-accent="#e07bf2" aria-label="Purple accent"></button>
+            <button class="swatch" style="--sw:#ef6a6a" data-accent="#ef6a6a" aria-label="Red accent"></button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <p class="setting-label">Reduce motion</p>
+            <p class="setting-hint">Turns off scroll-reveal and hover animation</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="motionToggle">
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <p class="setting-label">Export progress</p>
+            <p class="setting-hint">Download all checklist data as JSON</p>
+          </div>
+          <button class="btn btn-ghost mono" id="exportBtn">export .json</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <p class="setting-label">Import progress</p>
+            <p class="setting-hint">Restore from a previously exported file</p>
+          </div>
+          <label class="btn btn-ghost mono" for="importInput" style="cursor:pointer;">import .json</label>
+          <input type="file" id="importInput" accept="application/json" hidden>
+        </div>
+        <div class="setting-row">
+          <div>
+            <p class="setting-label danger-text">Reset planner</p>
+            <p class="setting-hint">Wipes all checklist progress and streak data. Cannot be undone.</p>
+          </div>
+          <button class="btn btn-danger mono" id="resetBtn">reset all</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer mono">
+  <p>built for one goal: get hired. // <span id="footerDate"></span></p>
+</footer>
+
+<button class="back-to-top" id="backToTop" aria-label="Back to top">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   DAILY PLANNER — app logic
+   All state persisted to localStorage. No frameworks.
+   ========================================================= */
+
+const STORE_KEY = 'planner_v1';
+const todayKey = () => new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+
+/* ---------- default state ---------- */
+function defaultState() {
+  return {
+    theme: 'dark',
+    accent: '#7c9eff',
+    motion: 'on',
+    goal: "Ship 1 SmartHireHub fix",
+    schedule: {},      // { 'YYYY-MM-DD': { itemId: true } }
+    revision: {},      // { topicId: true }
+    projects: {},      // { cardId: { status, progress } }
+    tracker: {},       // { 'YYYY-MM-DD': { applied, linkedin, messages, resumeUpdated } }
+    interview: {},     // { cardId: { open:false, reviewedOn: 'YYYY-MM-DD' } }
+    commits: {}        // { 'YYYY-MM-DD': completionPercent(0-100) } -> drives heatmap
+  };
+}
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return defaultState();
+    return { ...defaultState(), ...JSON.parse(raw) };
+  } catch (e) {
+    return defaultState();
+  }
+}
+function saveState() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+}
+
+/* =========================================================
+   DATA — schedule, revision, projects, interview
+   ========================================================= */
+
+const SCHEDULE = [
+  { id: 's1', time: '7:00 – 7:30 AM', title: 'Wake up, freshen up, breakfast', cat: 'Routine', focus: '30m', diff: 'easy' },
+  { id: 's2', time: '7:30 – 9:30 AM', title: 'Python Revision', cat: 'Python', focus: '2h', diff: 'medium' },
+  { id: 's3', time: '9:30 – 10:00 AM', title: 'Short break', cat: 'Routine', focus: '30m', diff: 'easy' },
+  { id: 's4', time: '10:00 – 11:30 AM', title: 'SQL Revision', cat: 'SQL', focus: '1.5h', diff: 'medium' },
+  { id: 's5', time: '11:30 AM – 12:30 PM', title: 'Django Revision', cat: 'Django', focus: '1h', diff: 'medium' },
+  { id: 's6', time: '12:30 – 1:30 PM', title: 'Lunch + rest', cat: 'Routine', focus: '1h', diff: 'easy' },
+  { id: 's7', time: '1:30 – 4:30 PM', title: 'SmartHireHub Project Upgrade', cat: 'Project', focus: '3h', diff: 'hard' },
+  { id: 's8', time: '4:30 – 5:30 PM', title: 'Games / walking / exercise', cat: 'Break', focus: '1h', diff: 'easy' },
+  { id: 's9', time: '5:30 – 6:00 PM', title: 'Freshen up + tea', cat: 'Routine', focus: '30m', diff: 'easy' },
+  { id: 's10', time: '6:00 – 7:00 PM', title: 'React Revision', cat: 'React', focus: '1h', diff: 'medium' },
+  { id: 's11', time: '7:00 – 8:00 PM', title: 'JavaScript Revision', cat: 'JavaScript', focus: '1h', diff: 'medium' },
+  { id: 's12', time: '8:00 – 8:30 PM', title: 'Dinner', cat: 'Routine', focus: '30m', diff: 'easy' },
+  { id: 's13', time: '8:30 – 9:15 PM', title: 'DSA Practice', cat: 'DSA', focus: '45m', diff: 'hard' },
+  { id: 's14', time: '9:15 – 10:00 PM', title: 'Job Applications + LinkedIn + resume tailoring', cat: 'Applications', focus: '45m', diff: 'medium' },
+  { id: 's15', time: '10:00 – 10:45 PM', title: 'Mock interview + HR + technical questions', cat: 'Interview', focus: '45m', diff: 'hard' },
+  { id: 's16', time: '10:45 – 11:00 PM', title: 'GitHub commit + tomorrow\'s plan + sleep', cat: 'Routine', focus: '15m', diff: 'easy' },
+];
+
+const REVISION = [
+  { id: 'py', name: 'Python', icon: 'py', topics: ['Variables & data types','Operators','Conditionals','Loops','Functions','Modules & packages','Lists','Tuples','Sets','Dictionaries','String methods','List comprehensions','Lambda functions','Classes & objects','Constructors','Inheritance','Polymorphism','Encapsulation','Abstraction','Dunder methods','Exception handling','File handling','Iterators','Generators','Decorators','Context managers','Regex','Virtual environments','pip','Logging','JSON','Datetime','Collections'] },
+  { id: 'sql', name: 'SQL', icon: 'sql', topics: ['SELECT / WHERE / ORDER BY','LIMIT','GROUP BY / HAVING','Aggregate functions','CASE','INNER JOIN','LEFT / RIGHT JOIN','SELF JOIN','CROSS JOIN','Subqueries','CTEs','Window functions','Indexes','Views','Transactions & ACID','Normalization (1NF–3NF)'] },
+  { id: 'django', name: 'Django', icon: 'dj', topics: ['Project structure','Apps','URLs','Views','Templates','Static & media files','Models','Migrations','ORM queries','Relationships','Authentication','Custom user model','Permissions','Django forms','Model forms & validation','Signals','Middleware','Pagination','Caching','Email','File uploads','REST API','JWT','Deployment'] },
+  { id: 'react', name: 'React', icon: 'jsx', topics: ['JSX','Components','Props','State','Hooks','Routing (React Router)','Forms','Axios / fetch integration','Context API','Performance optimization','Lazy loading','Error boundaries'] },
+  { id: 'js', name: 'JavaScript', icon: 'js', topics: ['Variables & scope','Closures','Hoisting','Objects','Arrays','DOM','Events','Promises','Async / await','Fetch API','ES6 features','Modules'] },
+  { id: 'dsa', name: 'DSA', icon: 'dsa', topics: ['Arrays','Strings','Hash maps','Two pointers','Sliding window','Linked lists','Stacks','Queues','Trees','Binary search','Heaps','Graphs','DP basics'] },
+];
+
+const PROJECT_CARDS = [
+  { id: 'pc1', title: 'Recruiter Dashboard', priority: 'High', est: '3d' },
+  { id: 'pc2', title: 'Candidate Dashboard', priority: 'High', est: '3d' },
+  { id: 'pc3', title: 'ATS scoring logic', priority: 'High', est: '4d' },
+  { id: 'pc4', title: 'Resume parser', priority: 'Medium', est: '2d' },
+  { id: 'pc5', title: 'JWT authentication', priority: 'High', est: '2d' },
+  { id: 'pc6', title: 'Email notifications', priority: 'Medium', est: '2d' },
+  { id: 'pc7', title: 'Analytics view', priority: 'Low', est: '2d' },
+  { id: 'pc8', title: 'Docker + deployment', priority: 'Medium', est: '2d' },
+  { id: 'pc9', title: 'Testing + bug fixes', priority: 'High', est: 'ongoing' },
+  { id: 'pc10', title: 'UI/UX improvements', priority: 'Medium', est: 'ongoing' },
+  { id: 'pc11', title: 'README documentation', priority: 'Low', est: '1d' },
+];
+const STATUS_CYCLE = ['todo', 'progress', 'done'];
+const STATUS_LABEL = { todo: 'To do', progress: 'In progress', done: 'Done' };
+
+const INTERVIEW_CARDS = [
+  { id: 'iv-py', name: 'Python', items: ['Mutable vs immutable types','List vs tuple vs set','*args / **kwargs','Generators vs iterators','Decorators — write one from scratch','GIL — what it actually means'] },
+  { id: 'iv-dj', name: 'Django', items: ['Request–response lifecycle','ORM vs raw SQL — when to use which','select_related vs prefetch_related','Middleware execution order','JWT vs session auth','Signals — real use case'] },
+  { id: 'iv-sql', name: 'SQL', items: ['JOIN types with examples','Window functions vs GROUP BY','Indexing — when it hurts writes','Normalization vs denormalization trade-off','Explain a query plan'] },
+  { id: 'iv-react', name: 'React', items: ['useState vs useRef','useEffect dependency array pitfalls','Controlled vs uncontrolled inputs','Reconciliation / virtual DOM','Prop drilling vs Context API'] },
+  { id: 'iv-js', name: 'JavaScript', items: ['Closures — practical example','Event loop / microtask vs macrotask','== vs ===','Promise.all vs Promise.race','Debounce vs throttle'] },
+  { id: 'iv-api', name: 'REST API', items: ['REST principles / statelessness','HTTP status code meanings','PUT vs PATCH','Pagination strategies','Rate limiting basics'] },
+  { id: 'iv-git', name: 'Git', items: ['merge vs rebase','Resolving a merge conflict','git stash use case','Reverting a pushed commit safely'] },
+  { id: 'iv-docker', name: 'Docker', items: ['Image vs container','Dockerfile basics','Volumes vs bind mounts','docker-compose use case'] },
+  { id: 'iv-linux', name: 'Linux', items: ['grep / awk / sed basics','File permissions (chmod)','Process management (ps, kill)','Piping & redirection'] },
+  { id: 'iv-hr', name: 'HR Questions', items: ['Tell me about yourself','Walk me through SmartHireHub','Why should we hire you','A challenge you faced and how you solved it','Explain auth + REST + your deployment process in plain English'] },
+];
+
+const QUOTES = [
+  '"Consistency compiles. Motivation doesn\'t."',
+  '"Ship the bug fix before you ship the excuse."',
+  '"A fresher with 50 applications beats a fresher with a perfect resume and 5."',
+  '"Your streak is a build log, not a vibe."',
+  '"Interviewers reward clarity, not adjectives."',
+];
+
+/* =========================================================
+   INIT
+   ========================================================= */
+document.addEventListener('DOMContentLoaded', () => {
+  applyTheme(state.theme);
+  applyAccent(state.accent);
+  applyMotion(state.motion);
+
+  renderClock();
+  setInterval(renderClock, 1000 * 30);
+  renderGoal();
+  renderQuote();
+
+  renderSchedule();
+  renderRevision();
+  renderProjects();
+  renderTracker();
+  renderInterview();
+  renderHeatmap();
+  renderProgress();
+
+  initNav();
+  initReveal();
+  initSettings();
+  initBackToTop();
+
+  document.getElementById('footerDate').textContent = new Date().getFullYear();
+});
+
+/* =========================================================
+   THEME / ACCENT / MOTION
+   ========================================================= */
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  state.theme = t;
+  const icon = document.getElementById('themeIcon');
+  if (icon) icon.innerHTML = t === 'dark'
+    ? '<path d="M12 3v1M12 20v1M4.2 4.2l.7.7M18.4 18.4l.7.7M3 12h1M20 12h1M4.2 19.8l.7-.7M18.4 5.6l.7-.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.6"/>'
+    : '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/>';
+}
+function toggleTheme() {
+  applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+  saveState();
+}
+function applyAccent(hex) {
+  document.documentElement.style.setProperty('--accent', hex);
+  document.documentElement.style.setProperty('--accent-rgb', hexToRgb(hex));
+  state.accent = hex;
+  document.querySelectorAll('.swatch').forEach(sw => {
+    sw.classList.toggle('active', sw.dataset.accent.toLowerCase() === hex.toLowerCase());
+  });
+}
+function hexToRgb(hex) {
+  const v = hex.replace('#', '');
+  const num = parseInt(v, 16);
+  return `${(num >> 16) & 255},${(num >> 8) & 255},${num & 255}`;
+}
+function applyMotion(m) {
+  document.documentElement.setAttribute('data-motion', m);
+  state.motion = m;
+  const box = document.getElementById('motionToggle');
+  if (box) box.checked = m === 'off';
+}
+
+/* =========================================================
+   HERO — clock, greeting, goal, quote
+   ========================================================= */
+function renderClock() {
+  const now = new Date();
+  const hrs = now.getHours();
+  const greetWord = hrs < 12 ? 'Good morning' : hrs < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting').textContent = `${greetWord}, Bhaskar`;
+  const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  const dateStr = now.toLocaleDateString('en-IN', opts);
+  const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('dateTime').textContent = `${dateStr} · ${timeStr}`;
+}
+function renderGoal() {
+  document.getElementById('goalText').textContent = state.goal;
+}
+function renderQuote() {
+  const idx = new Date().getDate() % QUOTES.length;
+  document.getElementById('quote').textContent = QUOTES[idx];
+}
+
+/* =========================================================
+   SCHEDULE
+   ========================================================= */
+function renderSchedule() {
+  const wrap = document.getElementById('timeline');
+  const day = state.schedule[todayKey()] || {};
+  wrap.innerHTML = SCHEDULE.map(item => {
+    const done = !!day[item.id];
+    return `
+    <div class="t-item ${done ? 'done' : ''}" data-id="${item.id}">
+      <div class="t-dot">${done ? '✓' : ''}</div>
+      <div>
+        <span class="t-time mono">${item.time}</span>
+        <p class="t-title">${item.title}</p>
+        <div class="t-meta">
+          <span class="chip cat">${item.cat}</span>
+          <span class="chip">${item.focus} focus</span>
+          <span class="chip diff-${item.diff}">${item.diff}</span>
+        </div>
+      </div>
+      <button class="t-check" data-toggle="${item.id}" aria-label="Mark done">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L19 7" stroke="#0b0d12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>`;
+  }).join('');
+
+  wrap.querySelectorAll('[data-toggle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.toggle;
+      const key = todayKey();
+      state.schedule[key] = state.schedule[key] || {};
+      state.schedule[key][id] = !state.schedule[key][id];
+      saveState();
+      recomputeTodayCommit();
+      renderSchedule();
+      renderProgress();
+      renderHeatmap();
+      updateHeroStats();
+    });
+  });
+  updateHeroStats();
+}
+
+function recomputeTodayCommit() {
+  const key = todayKey();
+  const day = state.schedule[key] || {};
+  const doneCount = SCHEDULE.filter(i => day[i.id]).length;
+  const pct = Math.round((doneCount / SCHEDULE.length) * 100);
+  state.commits[key] = pct;
+  saveState();
+}
+
+function updateHeroStats() {
+  const key = todayKey();
+  const day = state.schedule[key] || {};
+  const doneCount = SCHEDULE.filter(i => day[i.id]).length;
+  const pct = Math.round((doneCount / SCHEDULE.length) * 100);
+  document.getElementById('todayPct').textContent = `${pct}%`;
+  document.getElementById('streakCount').textContent = computeStreak();
+}
+
+function computeStreak() {
+  let streak = 0;
+  let d = new Date();
+  while (true) {
+    const key = d.toISOString().slice(0, 10);
+    const pct = state.commits[key] || 0;
+    if (pct >= 40) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    } else break;
+  }
+  return streak;
+}
+
+/* =========================================================
+   REVISION ACCORDION
+   ========================================================= */
+function renderRevision() {
+  const wrap = document.getElementById('revisionAccordion');
+  wrap.innerHTML = REVISION.map(group => {
+    const checkedCount = group.topics.filter(t => state.revision[group.id + '::' + t]).length;
+    const pct = Math.round((checkedCount / group.topics.length) * 100);
+    return `
+    <div class="acc-item" data-group="${group.id}">
+      <button class="acc-head" data-acc-toggle="${group.id}">
+        <div class="acc-head-left">
+          <span class="acc-icon mono">[${group.icon}]</span>
+          <span class="acc-title">${group.name}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <span class="acc-progress-text">${checkedCount}/${group.topics.length}</span>
+          <svg class="acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </button>
+      <div class="acc-bar"><div class="acc-bar-fill" style="width:${pct}%"></div></div>
+      <div class="acc-body">
+        <div class="acc-topics">
+          ${group.topics.map(t => {
+            const cid = group.id + '::' + t;
+            const checked = !!state.revision[cid];
+            return `
+            <label class="topic ${checked ? 'checked' : ''}" data-topic-text="${t.toLowerCase()}">
+              <input type="checkbox" data-topic="${cid}" ${checked ? 'checked' : ''}>
+              <span>${t}</span>
+            </label>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  wrap.querySelectorAll('[data-acc-toggle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.closest('.acc-item').classList.toggle('open');
+    });
+  });
+  wrap.querySelectorAll('[data-topic]').forEach(box => {
+    box.addEventListener('change', () => {
+      state.revision[box.dataset.topic] = box.checked;
+      saveState();
+      renderRevision();
+      renderProgress();
+      // re-open the group that was just edited
+      const groupId = box.dataset.topic.split('::')[0];
+      const el = wrap.querySelector(`[data-group="${groupId}"]`);
+      if (el) el.classList.add('open');
+    });
+  });
+
+  document.getElementById('revisionSearch').oninput = (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    wrap.querySelectorAll('.topic').forEach(t => {
+      const match = !q || t.dataset.topicText.includes(q);
+      t.classList.toggle('topic-hidden', !match);
+    });
+    wrap.querySelectorAll('.acc-item').forEach(item => {
+      if (q) item.classList.add('open');
+    });
+  };
+}
+
+/* =========================================================
+   PROJECT GRID
+   ========================================================= */
+function renderProjects() {
+  const wrap = document.getElementById('projectGrid');
+  wrap.innerHTML = PROJECT_CARDS.map(c => {
+    const saved = state.projects[c.id] || { status: 'todo' };
+    const status = saved.status;
+    const progress = status === 'done' ? 100 : status === 'progress' ? 50 : 5;
+    return `
+    <div class="p-card" data-pid="${c.id}">
+      <div class="p-card-top">
+        <span class="p-title">${c.title}</span>
+        <span class="status-pill status-${status}">${STATUS_LABEL[status]}</span>
+      </div>
+      <div class="p-meta-row">
+        <span>Priority: ${c.priority}</span>
+        <span>Est: ${c.est}</span>
+      </div>
+      <div class="p-bar"><div class="p-bar-fill" style="width:${progress}%"></div></div>
+      <div class="p-actions">
+        <button class="p-btn mono" data-cycle="${c.id}">cycle status</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  wrap.querySelectorAll('[data-cycle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.cycle;
+      const current = (state.projects[id] || { status: 'todo' }).status;
+      const next = STATUS_CYCLE[(STATUS_CYCLE.indexOf(current) + 1) % STATUS_CYCLE.length];
+      state.projects[id] = { status: next };
+      saveState();
+      renderProjects();
+      renderProgress();
+      if (next === 'done') showToast(`Marked "${PROJECT_CARDS.find(p => p.id === id).title}" as done`);
+    });
+  });
+}
+
+/* =========================================================
+   JOB TRACKER
+   ========================================================= */
+function getTodayTracker() {
+  const key = todayKey();
+  if (!state.tracker[key]) {
+    state.tracker[key] = { applied: 0, linkedin: 0, messages: 0, resumeUpdated: false };
+  }
+  return state.tracker[key];
+}
+function renderTracker() {
+  const t = getTodayTracker();
+  const wrap = document.getElementById('trackerGrid');
+  wrap.innerHTML = `
+    <div class="tr-card">
+      <p class="tr-label">Jobs applied today</p>
+      <div class="tr-value-row"><span class="tr-value mono" id="trApplied">${t.applied}</span><span class="tr-of">/ 50</span></div>
+      <div class="tr-controls">
+        <button class="stepper" data-tr="applied" data-delta="-1">–</button>
+        <button class="stepper" data-tr="applied" data-delta="1">+</button>
+        <button class="stepper" data-tr="applied" data-delta="5" style="width:auto;padding:0 10px;font-size:11px;">+5</button>
+      </div>
+      <div class="tr-bar"><div class="tr-bar-fill" id="trAppliedBar" style="width:${Math.min(100, t.applied / 50 * 100)}%"></div></div>
+    </div>
+    <div class="tr-card">
+      <p class="tr-label">LinkedIn connection requests</p>
+      <div class="tr-value-row"><span class="tr-value mono" id="trLinkedin">${t.linkedin}</span><span class="tr-of">/ 10</span></div>
+      <div class="tr-controls">
+        <button class="stepper" data-tr="linkedin" data-delta="-1">–</button>
+        <button class="stepper" data-tr="linkedin" data-delta="1">+</button>
+      </div>
+      <div class="tr-bar"><div class="tr-bar-fill" style="width:${Math.min(100, t.linkedin / 10 * 100)}%"></div></div>
+    </div>
+    <div class="tr-card">
+      <p class="tr-label">Personalized recruiter messages</p>
+      <div class="tr-value-row"><span class="tr-value mono" id="trMessages">${t.messages}</span><span class="tr-of">/ 5</span></div>
+      <div class="tr-controls">
+        <button class="stepper" data-tr="messages" data-delta="-1">–</button>
+        <button class="stepper" data-tr="messages" data-delta="1">+</button>
+      </div>
+      <div class="tr-bar"><div class="tr-bar-fill" style="width:${Math.min(100, t.messages / 5 * 100)}%"></div></div>
+    </div>
+    <div class="tr-card">
+      <p class="tr-label">Resume tailored for today's applications</p>
+      <div class="tr-value-row"><span class="tr-value mono" style="font-size:16px;color:${t.resumeUpdated ? 'var(--success)' : 'var(--text-faint)'}">${t.resumeUpdated ? 'DONE' : 'NOT YET'}</span></div>
+      <div class="tr-controls">
+        <button class="p-btn mono" style="width:100%;" data-resume-toggle>toggle</button>
+      </div>
+    </div>
+  `;
+  wrap.querySelectorAll('[data-tr]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const field = btn.dataset.tr;
+      const delta = parseInt(btn.dataset.delta, 10);
+      const tr = getTodayTracker();
+      tr[field] = Math.max(0, tr[field] + delta);
+      saveState();
+      renderTracker();
+      renderProgress();
+    });
+  });
+  wrap.querySelector('[data-resume-toggle]').addEventListener('click', () => {
+    const tr = getTodayTracker();
+    tr.resumeUpdated = !tr.resumeUpdated;
+    saveState();
+    renderTracker();
+  });
+}
+
+/* =========================================================
+   INTERVIEW PREP
+   ========================================================= */
+function renderInterview() {
+  const wrap = document.getElementById('interviewGrid');
+  const key = todayKey();
+  wrap.innerHTML = INTERVIEW_CARDS.map(c => {
+    const meta = state.interview[c.id] || {};
+    const reviewedToday = meta.reviewedOn === key;
+    return `
+    <div class="iv-card ${reviewedToday ? 'reviewed' : ''}" data-ivid="${c.id}">
+      <button class="iv-head" data-iv-toggle="${c.id}">
+        <span class="iv-name">${c.name}</span>
+        <span class="iv-check mono">${reviewedToday ? '✓ reviewed today' : 'not reviewed'}</span>
+      </button>
+      <div class="iv-body">
+        <ul class="iv-list">${c.items.map(i => `<li>${i}</li>`).join('')}</ul>
+        <button class="iv-mark" data-iv-mark="${c.id}">${reviewedToday ? 'unmark reviewed' : 'mark reviewed today'}</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  wrap.querySelectorAll('[data-iv-toggle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.closest('.iv-card').classList.toggle('open');
+    });
+  });
+  wrap.querySelectorAll('[data-iv-mark]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.ivMark;
+      const meta = state.interview[id] || {};
+      const key2 = todayKey();
+      meta.reviewedOn = meta.reviewedOn === key2 ? null : key2;
+      state.interview[id] = meta;
+      saveState();
+      renderInterview();
+      renderProgress();
+    });
+  });
+}
+
+/* =========================================================
+   HEATMAP (signature element)
+   ========================================================= */
+function renderHeatmap() {
+  const wrap = document.getElementById('heatmap');
+  const days = 91;
+  const cells = [];
+  const now = new Date();
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    const pct = state.commits[key] || 0;
+    let lvl = 0;
+    if (pct > 0) lvl = 1;
+    if (pct >= 30) lvl = 2;
+    if (pct >= 60) lvl = 3;
+    if (pct >= 85) lvl = 4;
+    cells.push(`<span class="cell l${lvl}" title="${key}: ${pct}%"></span>`);
+  }
+  wrap.innerHTML = cells.join('');
+}
+
+/* =========================================================
+   PROGRESS DASHBOARD
+   ========================================================= */
+function renderProgress() {
+  const wrap = document.getElementById('progressGrid');
+
+  const todayDay = state.schedule[todayKey()] || {};
+  const todayPct = Math.round((SCHEDULE.filter(i => todayDay[i.id]).length / SCHEDULE.length) * 100);
+
+  const totalTopics = REVISION.reduce((a, g) => a + g.topics.length, 0);
+  const checkedTopics = REVISION.reduce((a, g) => a + g.topics.filter(t => state.revision[g.id + '::' + t]).length, 0);
+  const revisionPct = Math.round((checkedTopics / totalTopics) * 100);
+
+  const doneProjects = PROJECT_CARDS.filter(p => (state.projects[p.id] || {}).status === 'done').length;
+  const projectPct = Math.round((doneProjects / PROJECT_CARDS.length) * 100);
+
+  const weekPct = computeRangeAvg(7);
+  const monthPct = computeRangeAvg(30);
+
+  const totalApplied = Object.values(state.tracker).reduce((a, t) => a + (t.applied || 0), 0);
+  const studyDaysLogged = Object.values(state.commits).filter(p => p > 0).length;
+  const reviewedCount = INTERVIEW_CARDS.filter(c => (state.interview[c.id] || {}).reviewedOn).length;
+
+  wrap.innerHTML = `
+    ${ringCard('todayRing', todayPct, "Today's progress")}
+    ${ringCard('weekRing', weekPct, 'Weekly avg (7d)')}
+    ${ringCard('monthRing', monthPct, 'Monthly avg (30d)')}
+    ${ringCard('overallRing', Math.round((revisionPct + projectPct) / 2), 'Overall completion')}
+    <div class="stat-row-card">
+      <div class="stat-mini"><div class="stat-mini-value mono">${checkedTopics}/${totalTopics}</div><div class="stat-mini-label">topics revised</div></div>
+      <div class="stat-mini"><div class="stat-mini-value mono">${doneProjects}/${PROJECT_CARDS.length}</div><div class="stat-mini-label">project cards done</div></div>
+      <div class="stat-mini"><div class="stat-mini-value mono">${totalApplied}</div><div class="stat-mini-label">total applications logged</div></div>
+      <div class="stat-mini"><div class="stat-mini-value mono">${studyDaysLogged}</div><div class="stat-mini-label">active study days</div></div>
+      <div class="stat-mini"><div class="stat-mini-value mono">${reviewedCount}/${INTERVIEW_CARDS.length}</div><div class="stat-mini-label">interview topics reviewed today</div></div>
+    </div>
+  `;
+}
+
+function computeRangeAvg(days) {
+  let sum = 0, count = 0;
+  const now = new Date();
+  for (let i = 0; i < days; i++) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    if (state.commits[key] !== undefined) { sum += state.commits[key]; count++; }
+  }
+  return count ? Math.round(sum / days) : 0;
+}
+
+function ringCard(id, pct, label) {
+  const r = 50, c = 2 * Math.PI * r;
+  const offset = c - (Math.min(100, Math.max(0, pct)) / 100) * c;
+  return `
+  <div class="ring-card">
+    <div class="ring-wrap">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle class="ring-track" cx="60" cy="60" r="${r}"></circle>
+        <circle class="ring-fill" cx="60" cy="60" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${offset}"></circle>
+      </svg>
+      <div class="ring-value mono">${pct}%</div>
+    </div>
+    <p class="ring-label">${label}</p>
+  </div>`;
+}
+
+/* =========================================================
+   NAV — scroll state, active link, mobile menu
+   ========================================================= */
+function initNav() {
+  const nav = document.getElementById('nav');
+  const links = document.querySelectorAll('.nav-link');
+  const sections = [...links].map(l => document.querySelector(l.getAttribute('href')));
+
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 20);
+    let activeIdx = 0;
+    sections.forEach((sec, i) => {
+      if (sec && sec.getBoundingClientRect().top <= 120) activeIdx = i;
+    });
+    links.forEach((l, i) => l.classList.toggle('active', i === activeIdx));
+  }, { passive: true });
+
+  const menuToggle = document.getElementById('menuToggle');
+  const navLinks = document.getElementById('navLinks');
+  menuToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+}
+
+/* =========================================================
+   SCROLL REVEAL
+   ========================================================= */
+function initReveal() {
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  els.forEach(el => io.observe(el));
+  // Also mark section-heads as reveal targets dynamically
+  document.querySelectorAll('.section-head, .glass, .tracker-grid').forEach(el => {
+    if (!el.classList.contains('reveal')) {
+      el.classList.add('reveal');
+      io.observe(el);
+    }
+  });
+}
+
+/* =========================================================
+   BACK TO TOP
+   ========================================================= */
+function initBackToTop() {
+  const btn = document.getElementById('backToTop');
+  window.addEventListener('scroll', () => {
+    btn.classList.toggle('show', window.scrollY > 600);
+  }, { passive: true });
+  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+}
+
+/* =========================================================
+   SETTINGS
+   ========================================================= */
+function initSettings() {
+  document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+  document.getElementById('settingsThemeBtn').addEventListener('click', toggleTheme);
+
+  document.querySelectorAll('.swatch').forEach(sw => {
+    sw.addEventListener('click', () => {
+      applyAccent(sw.dataset.accent);
+      saveState();
+    });
+  });
+  applyAccent(state.accent);
+
+  document.getElementById('motionToggle').addEventListener('change', (e) => {
+    applyMotion(e.target.checked ? 'off' : 'on');
+    saveState();
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `planner-progress-${todayKey()}.json`;
+    a.click();
+    showToast('Progress exported');
+  });
+
+  document.getElementById('importInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        state = { ...defaultState(), ...imported };
+        saveState();
+        location.reload();
+      } catch (err) {
+        showToast('Import failed — invalid JSON file');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (confirm('This wipes all checklist progress, streaks and settings. Continue?')) {
+      localStorage.removeItem(STORE_KEY);
+      location.reload();
+    }
+  });
+}
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+</script>
+</body>
+</html>
